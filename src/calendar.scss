@@ -94,7 +94,7 @@ ui-icon {
     border-inline-start: none 0px transparent;
     border-inline-end: none 0px transparent;
 
-    --cal-border: var(--color-outline-variant, color-mix(in oklab, var(--cal-text) 16%, transparent));
+    --cal-border: var(--sv-surface-2, var(--shell-nav-bg, var(--color-surface-container-high, var(--color-surface))));
 }
 
 // The list of the bookings takes the place of the grid: it fills the same
@@ -165,7 +165,7 @@ ul {
     --tl-line: var(--cal-timeline-line, var(--cal-border));
     /* Unified chrome strip: match shell toolbar background (same color across both tiers + controls). */
     --cal-surface: var(--sv-surface-2, var(--shell-nav-bg, var(--color-surface-container-high, var(--color-surface))));
-
+    
     display: grid;
     grid-template-columns: minmax(0px, 1fr);
     grid-template-rows: auto auto;
@@ -427,6 +427,8 @@ button[aria-pressed='true'] {
 
 .weekdays,
 .month-grid {
+    --color-border: var(--sv-surface-2, var(--shell-nav-bg, var(--color-surface-container-high, var(--color-surface))));
+
     display: grid;
     /*gap: .25rem;*/
     gap: 0px;
