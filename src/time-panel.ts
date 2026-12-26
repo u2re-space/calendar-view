@@ -42,6 +42,9 @@ export class TimePanel {
     #lastAlarmKey = "";
     #timer = 0;
     #message = "";
+    #visible = false;
+    #zonesSig = "";
+    #alarmsSig = "";
 
     mount(host: HTMLElement): void {
         this.#host = host;
@@ -140,7 +143,7 @@ export class TimePanel {
 
     start(): void {
         if (!this.#host) return;
-        this.#paintTime();
+        if (this.#visible) this.#paintTime();
         if (!this.#timer) this.#timer = window.setInterval(() => this.#tick(), 1000);
     }
 
@@ -150,7 +153,12 @@ export class TimePanel {
     }
 
     refresh(): void {
-        this.#paintTime();
+        if (this.#visible) this.#paintTime();
+    }
+
+    setVisible(visible: boolean): void {
+        this.#visible = visible;
+        if (visible) this.#paintTime();
     }
 
     #populateTimezones(): void {
@@ -188,8 +196,12 @@ export class TimePanel {
     }
 
     #tick(): void {
-        this.#paintTime();
+        if (this.#visible) this.#paintTime();
         this.#checkAlarms();
+    }
+
+    #setText(el: Element | null, text: string): void {
+        if (el && el.textContent !== text) el.textContent = text;
     }
 
     #checkAlarms(): void {
@@ -221,38 +233,41 @@ export class TimePanel {
 
     #paintTime(): void {
         const host = this.#host;
-        if (!host) return;
+        if (!host || !this.#visible) return;
         const now = new Date();
         const locale = navigator.language || "ru-RU";
         const timeNow = host.querySelector<HTMLElement>("[data-time-now]");
-        if (timeNow) {
-            timeNow.textContent = new Intl.DateTimeFormat(locale, {
+        this.#setText(
+            timeNow,
+            new Intl.DateTimeFormat(locale, {
                 hour: "2-digit",
                 minute: "2-digit",
                 second: "2-digit",
                 hourCycle: "h23",
-            }).format(now);
-        }
-        const dateEl = host.querySelector<HTMLElement>("[data-time-date]");
-        if (dateEl) {
-            dateEl.textContent = new Intl.DateTimeFormat(locale, { dateStyle: "full" }).format(now);
-        }
+            }).format(now)
+        );
+        this.#setText(
+            host.querySelector<HTMLElement>("[data-time-date]"),
+            new Intl.DateTimeFormat(locale, { dateStyle: "full" }).format(now)
+        );
         let zone = "UTC";
         try {
             zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
         } catch {
             /* ignore */
         }
-        const zoneEl = host.querySelector<HTMLElement>("[data-time-zone]");
-        if (zoneEl) zoneEl.textContent = `Локальный пояс: ${zone}`;
+        this.#setText(host.querySelector<HTMLElement>("[data-time-zone]"), `Локальный пояс: ${zone}`);
 
         const tzList = host.querySelector<HTMLElement>("[data-tz-list]");
         const tzEmpty = host.querySelector<HTMLElement>("[data-tz-empty]");
-        if (tzList) {
+        const zonesSig = JSON.stringify(this.#timeZones);
+        if (tzList && zonesSig !== this.#zonesSig) {
+            this.#zonesSig = zonesSig;
             tzList.replaceChildren(
                 ...this.#timeZones.map((timeZone) => {
                     const item = document.createElement("li");
                     item.className = "cw-card__row";
+                    item.dataset.zoneRow = timeZone;
                     const main = document.createElement("div");
                     main.className = "cw-card__row-main";
                     const title = document.createElement("span");
@@ -260,27 +275,11 @@ export class TimePanel {
                     title.textContent = timeZone;
                     const sub = document.createElement("span");
                     sub.className = "cw-card__row-sub";
-                    try {
-                        sub.textContent = new Intl.DateTimeFormat(locale, {
-                            timeZone,
-                            timeZoneName: "short",
-                        }).format(now);
-                    } catch {
-                        sub.textContent = "";
-                    }
+                    sub.dataset.zoneSub = timeZone;
                     main.append(title, sub);
                     const time = document.createElement("span");
                     time.className = "cw-card__row-time";
-                    try {
-                        time.textContent = new Intl.DateTimeFormat(locale, {
-                            timeZone,
-                            hour: "2-digit",
-                            minute: "2-digit",
-                            hourCycle: "h23",
-                        }).format(now);
-                    } catch {
-                        time.textContent = "—";
-                    }
+                    time.dataset.zoneTime = timeZone;
                     const remove = document.createElement("button");
                     remove.type = "button";
                     remove.className = "cw-card__icon-btn";
@@ -292,11 +291,43 @@ export class TimePanel {
                 })
             );
         }
-        if (tzEmpty) tzEmpty.hidden = this.#timeZones.length > 0;
+        if (tzList) {
+            for (const timeZone of this.#timeZones) {
+                const sub = tzList.querySelector<HTMLElement>(`[data-zone-sub="${CSS.escape(timeZone)}"]`);
+                try {
+                    this.#setText(
+                        sub,
+                        new Intl.DateTimeFormat(locale, { timeZone, timeZoneName: "short" }).format(now)
+                    );
+                } catch {
+                    this.#setText(sub, "");
+                }
+                const time = tzList.querySelector<HTMLElement>(`[data-zone-time="${CSS.escape(timeZone)}"]`);
+                try {
+                    this.#setText(
+                        time,
+                        new Intl.DateTimeFormat(locale, {
+                            timeZone,
+                            hour: "2-digit",
+                            minute: "2-digit",
+                            hourCycle: "h23",
+                        }).format(now)
+                    );
+                } catch {
+                    this.#setText(time, "—");
+                }
+            }
+        }
+        if (tzEmpty) {
+            const hidden = this.#timeZones.length > 0;
+            if (tzEmpty.hidden !== hidden) tzEmpty.hidden = hidden;
+        }
 
         const alarmList = host.querySelector<HTMLElement>("[data-alarm-list]");
         const alarmEmpty = host.querySelector<HTMLElement>("[data-alarm-empty]");
-        if (alarmList) {
+        const alarmsSig = JSON.stringify(this.#alarms.map(({ id, time, label }) => [id, time, label]));
+        if (alarmList && alarmsSig !== this.#alarmsSig) {
+            this.#alarmsSig = alarmsSig;
             alarmList.replaceChildren(
                 ...this.#alarms.map((alarm) => {
                     const item = document.createElement("li");
@@ -326,11 +357,15 @@ export class TimePanel {
                 })
             );
         }
-        if (alarmEmpty) alarmEmpty.hidden = this.#alarms.length > 0;
+        if (alarmEmpty) {
+            const hidden = this.#alarms.length > 0;
+            if (alarmEmpty.hidden !== hidden) alarmEmpty.hidden = hidden;
+        }
         const notice = host.querySelector<HTMLElement>("[data-alarm-notice]");
         if (notice) {
-            notice.hidden = !this.#message;
-            notice.textContent = this.#message;
+            const hidden = !this.#message;
+            if (notice.hidden !== hidden) notice.hidden = hidden;
+            this.#setText(notice, this.#message);
         }
     }
 }

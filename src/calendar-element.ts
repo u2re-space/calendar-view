@@ -831,9 +831,9 @@ export class CwCalendar extends HTMLElement {
         this.#body.hidden = isBookings || isTime;
         this.#bookings.hidden = !isBookings;
         this.#time.hidden = !isTime;
+        this.#timePanel.setVisible(isTime);
 
         if (isTime) {
-            this.#timePanel.refresh();
             this.#afterRender();
             return;
         }
