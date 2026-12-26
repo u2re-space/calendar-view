@@ -1,0 +1,25 @@
+{
+  "name": "calendar-view",
+  "version": "1.0.0",
+  "description": "CWSP calendar / organizer view (ported from SolidJS and Svelte sources)",
+  "type": "module",
+  "main": "./dist/calendar-view.js",
+  "module": "./dist/calendar-view.js",
+  "exports": {
+    ".": "./dist/calendar-view.js",
+    "./src": "./src/index.ts"
+  },
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "demo": "npm run dev",
+    "test": "vite build --config vite.config.js --mode test",
+    "build": "vite build --config vite.config.js",
+    "preview": "vite preview"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "vite": "^8.2.2"
+  }
+}

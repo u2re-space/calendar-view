@@ -1,0 +1,494 @@
+// Styles for the <cw-appointment-list> shadow root.
+//
+// The list is the fourth mode of the calendar, so it shares the tokens of the
+// app and keeps the rhythm of the calendar: the same radii, the same
+// accent, the same type scale.
+//
+// The records are read in columns — the time on the left, the details on the
+// right — so a long list stays scannable: the client and the service lead,
+// the master and the status follow as the quieter lines of the record.
+
+:host {
+    --color-text: var(--color-on-surface, light-dark(#1b1b1f, #e6e1e5));
+    --color-muted: var(--color-on-surface-variant, light-dark(#5e5e66, #c4c6d0));
+    --color-surface: var(--color-surface, light-dark(#ffffff, #131318));
+    --color-border: var(--color-outline-variant, color-mix(in oklab, var(--color-text) 16%, transparent));
+    --color-accent: var(--color-primary, light-dark(#3b5bdb, #8aa8ff));
+    --color-accent-soft: color-mix(in oklab, var(--color-accent) 14%, transparent);
+    --color-accent-bright: var(--color-primary, light-dark(#2f4fc4, #a8c0ff));
+    --color-focus: var(--color-primary, light-dark(#2f4fc4, #a8c0ff));
+    --color-glass: color-mix(in oklab, var(--color-surface) 88%, transparent);
+    --font-ui: var(--font-family, system-ui, sans-serif);
+    --font-weight-regular: 400;
+    --font-weight-bold: 600;
+    --font-size-body: 0.9rem;
+    --font-size-label: 0.8125rem;
+    --font-size-meta: 0.72rem;
+    --font-size-title: 0.95rem;
+    --line-height-normal: 1.4;
+    --size-touch: 2.5rem;
+    --size-icon-sm: 1.1rem;
+    --space-1: 0.25rem;
+    --space-2: 0.375rem;
+    --space-3: 0.5rem;
+    --space-4: 0.75rem;
+    --space-6: 1rem;
+    --radius-control: 8px;
+    --duration-fast: 120ms;
+
+    display: block;
+    color: var(--color-text);
+    font: var(--font-weight-regular) var(--font-size-body) / var(--line-height-normal) var(--font-ui);
+    // The component reacts to the space it is given, not to the viewport.
+    container: appointment-list / inline-size;
+    color-scheme: inherit;
+}
+
+ui-icon {
+    --icon-size: 1.1rem;
+    --icon-color: currentColor;
+    display: inline-flex;
+    inline-size: var(--icon-size);
+    block-size: var(--icon-size);
+}
+
+// Reset ---------------------------------------------------------------------
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+p,
+ul {
+    margin: 0;
+}
+
+ul {
+    padding: 0;
+    list-style: none;
+}
+
+button,
+input {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: color var(--duration-fast) ease, transform var(--duration-fast) ease;
+}
+
+input {
+    min-inline-size: 0;
+}
+
+button:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) {
+    button:not(:disabled):hover {
+        color: var(--color-focus);
+    }
+}
+
+button:not(:disabled):active {
+    transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    button {
+        transition: none;
+    }
+
+    button:not(:disabled):active {
+        transform: none;
+    }
+}
+
+.visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+// Screen --------------------------------------------------------------------
+
+.screen {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+// Filters -------------------------------------------------------------------
+
+.filters {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    justify-content: space-between;
+
+    @media screen and (width >= 32rem) {
+        flex-direction: row;
+    }
+}
+
+// The periods and the statuses are the same chip in both: a quiet surface
+// that the accent fills when the chip is picked.
+.periods,
+.statuses {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.period,
+.status {
+    flex: none;
+    min-block-size: var(--size-touch);
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--color-border);
+    // The chips of the filters: a rounded rectangle, not a pill. A pill of
+    // 50% becomes an oval on a wide chip, and the row of them looks uneven.
+    border-radius: var(--radius-control);
+    color: var(--color-muted);
+    font-size: var(--font-size-label);
+    font-weight: var(--font-weight-bold);
+    white-space: nowrap;
+    transition: color var(--duration-fast) ease, background-color var(--duration-fast) ease,
+        border-color var(--duration-fast) ease;
+}
+
+.period[aria-pressed='true'],
+.status[aria-pressed='true'] {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent-bright);
+}
+
+.search {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: 0px;
+    background-color: var(--color-surface);
+    transition: border-color var(--duration-fast) ease;
+    border-inline-start: none 0px transparent;
+    border-inline-end: none 0px transparent;
+    border-block-start: none 0px transparent;
+    // The search field stays on the screen while the records scroll under it,
+    // so the query is always at hand.
+    position: sticky;
+    inset: auto;
+    inset-block-start: 0px;
+    z-index: 1;
+
+    input, &:is(input) {
+        outline: none 0px transparent;
+        border: none 0px transparent;
+    }
+}
+
+.search:focus-within {
+    border-color: var(--color-accent);
+}
+
+.icon--search {
+    --ui-icon-size: var(--size-icon-sm);
+    --icon-color: var(--color-muted);
+}
+
+.search__input {
+    inline-size: 100%;
+    min-block-size: var(--size-touch);
+    font-size: var(--font-size-label);
+    border: none 0px transparent;
+    outline: none 0px transparent;
+}
+
+.search__input::placeholder {
+    color: var(--color-muted);
+}
+
+.summary {
+    color: var(--color-muted);
+    font-size: var(--font-size-meta);
+}
+
+// List ----------------------------------------------------------------------
+
+.list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+// The heading of a day: the date and the number of the records of it.
+.day {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    padding-block-start: var(--space-3);
+    color: var(--color-muted);
+    font-size: var(--font-size-meta);
+    font-weight: var(--font-weight-bold);
+    text-transform: capitalize;
+}
+
+// The record: the time on the left, the details on the right.
+.appointment {
+    display: grid;
+    grid-template-columns: auto minmax(0px, 1fr);
+    align-items: baseline;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-inline-start: 2px solid var(--color-accent);
+    border-radius: var(--radius-control);
+    background-color: var(--color-glass);
+    transition: border-color var(--duration-fast) ease, background-color var(--duration-fast) ease;
+}
+
+.appointment[data-status='cancelled'] {
+    border-inline-start-color: var(--color-muted);
+    opacity: .7;
+}
+
+.appointment[data-status='done'] {
+    border-inline-start-color: var(--color-muted);
+}
+
+.appointment__time {
+    flex: none;
+    color: var(--color-accent-bright);
+    font-size: var(--font-size-meta);
+    font-weight: var(--font-weight-bold);
+    font-variant-numeric: tabular-nums;
+}
+
+.appointment__body {
+    display: grid;
+    grid-template-columns: minmax(0px, 1fr) auto auto auto;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    min-block-size: 0;
+    text-align: start;
+}
+
+// The name of the client opens the card of the client, so it reads as a
+// link: it underlines on hover and keeps the pointer.
+.appointment__client {
+    justify-self: start;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: var(--font-size-title);
+    font-weight: var(--font-weight-bold);
+    text-align: start;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: .25em;
+    transition: color var(--duration-fast) ease, text-decoration-color var(--duration-fast) ease;
+}
+
+@media (hover: hover) {
+    .appointment__client:hover {
+        color: var(--color-focus);
+        text-decoration-color: currentColor;
+    }
+}
+
+.appointment__client:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-control);
+}
+
+.appointment__service {
+    grid-column: 1;
+    color: var(--color-muted);
+    font-size: var(--font-size-label);
+}
+
+.appointment__master {
+    grid-column: 1;
+    color: var(--color-muted);
+    font-size: var(--font-size-meta);
+}
+
+.appointment__status {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-control);
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent-bright);
+    font-size: var(--font-size-meta);
+    font-weight: var(--font-weight-bold);
+    white-space: nowrap;
+}
+
+// The button at the right of the record opens the card of the client.
+.appointment__open {
+    grid-column: 4;
+    grid-row: 1 / span 3;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--size-touch);
+    block-size: var(--size-touch);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: none;
+    color: var(--color-muted);
+    cursor: pointer;
+    transition: color var(--duration-fast) ease, background-color var(--duration-fast) ease;
+}
+
+.icon--open {
+    --ui-icon-size: var(--size-icon-sm);
+    --icon-color: currentColor;
+}
+
+@media (hover: hover) {
+    .appointment__open:hover {
+        color: var(--color-focus);
+        background-color: var(--color-accent-soft);
+    }
+}
+
+.appointment__open:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+}
+
+// The chat of the client: the button next to the card of the client.
+.appointment__write {
+    grid-column: 3;
+    grid-row: 1 / span 3;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--size-touch);
+    block-size: var(--size-touch);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: none;
+    color: var(--color-accent-bright);
+    cursor: pointer;
+    transition: color var(--duration-fast) ease, background-color var(--duration-fast) ease;
+}
+
+.icon--write {
+    --ui-icon-size: var(--size-icon-sm);
+    --icon-color: currentColor;
+}
+
+@media (hover: hover) {
+    .appointment__write:hover {
+        color: var(--color-focus);
+        background-color: var(--color-accent-soft);
+    }
+}
+
+.appointment__write:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+}
+
+.appointment[data-status='cancelled'] .appointment__status,
+.appointment[data-status='done'] .appointment__status {
+    background-color: transparent;
+    color: var(--color-muted);
+}
+
+.empty {
+    padding-block: var(--space-6);
+    color: var(--color-muted);
+    font-size: var(--font-size-label);
+    text-align: center;
+}
+
+.empty[hidden] {
+    display: none;
+}
+
+.filters, .summary, .list {
+    padding-inline: 0.5rem;
+}
+
+// Narrow screens ------------------------------------------------------------
+
+@container appointment-list (inline-size < 24rem) {
+    .appointment {
+        grid-template-columns: minmax(0px, 1fr);
+        gap: var(--space-1);
+    }
+
+    .appointment__time {
+        grid-row: 1;
+    }
+
+    .appointment__body {
+        grid-column: 1;
+        grid-template-columns: minmax(0px, 1fr) auto auto;
+    }
+
+    .appointment__status {
+        grid-column: 1;
+        grid-row: auto;
+        justify-self: start;
+    }
+
+    .appointment__write {
+        grid-column: 2;
+        grid-row: 1 / span 3;
+    }
+
+    .appointment__open {
+        grid-column: 3;
+        grid-row: 1 / span 3;
+    }
+}
+
+// Forced colors -------------------------------------------------------------
+
+@media (forced-colors: active) {
+    :host {
+        color: CanvasText;
+    }
+
+    .period[aria-pressed='true'],
+    .status[aria-pressed='true'] {
+        forced-color-adjust: none;
+        color: Highlight;
+    }
+}

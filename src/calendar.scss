@@ -1,0 +1,1260 @@
+// Styles for the <schedule-calendar> shadow root.
+//
+// The component renders inside a shadow tree, so the document can only reach
+// it through inheritable custom properties. The theme travels in as --cal-*
+// tokens (mapped in styles/_calendar.scss); everything else is scoped to the
+// markup the component creates.
+
+:host {
+    /* Map the ported component's token surface onto Veela/fl-ui tokens. */
+    --cal-text: var(--color-on-surface, light-dark(#1b1b1f, #e6e1e5));
+    --cal-muted: var(--color-on-surface-variant, light-dark(#5e5e66, #c4c6d0));
+    --cal-surface: var(--color-surface, light-dark(#ffffff, #131318));
+    --cal-subtle: var(--color-surface-container-low, color-mix(in oklab, var(--cal-surface) 90%, var(--cal-text)));
+    --cal-border: var(--color-outline-variant, color-mix(in oklab, var(--cal-text) 16%, transparent));
+    --cal-accent: var(--color-primary, light-dark(#3b5bdb, #8aa8ff));
+    --cal-selected: color-mix(in oklab, var(--cal-accent) 14%, transparent);
+    --cal-padding: 0.5rem;
+    --cal-radius: 12px;
+    --cal-control-radius: 8px;
+    --cal-font: 400 0.9rem/1.4 var(--font-family, system-ui, sans-serif);
+
+    --size-touch: 2.5rem;
+    --size-icon-sm: 1.1rem;
+    --font-size-label: 0.8125rem;
+    --font-size-meta: 0.72rem;
+    --font-size-title: 0.95rem;
+    --font-size-heading: 1rem;
+    --font-size-display: 1.2rem;
+    --line-height-snug: 1.3;
+    --line-height-tight: 1.15;
+    --space-1: 0.25rem;
+    --space-2: 0.375rem;
+    --space-3: 0.5rem;
+    --space-4: 0.75rem;
+
+    display: block;
+    color: var(--cal-text);
+    font: var(--cal-font);
+    block-size: 100%;
+    max-block-size: 100%;
+    inline-size: stretch;
+    border: none 0px transparent;
+    color-scheme: inherit;
+}
+
+ui-icon {
+    --icon-size: 1.15rem;
+    --icon-color: currentColor;
+    display: inline-flex;
+    inline-size: var(--icon-size);
+    block-size: var(--icon-size);
+}
+
+:host([hidden]) {
+    display: none;
+}
+
+#period {
+    display: block;
+    padding-block: 0.35rem;
+    margin: 0;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &::first-letter {
+        text-transform: uppercase;
+    }
+}
+
+// The body holds the grid, and the list of the bookings takes its place in
+// the fourth mode. A hidden box still paints its sticky children, so the
+// body is emptied instead of only being hidden.
+#body[hidden] {
+    display: none;
+}
+
+#body {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    flex: 1 1 auto;
+    min-block-size: 0;
+    inline-size: stretch;
+    max-inline-size: stretch;
+    justify-content: space-between;
+    border: none 0px transparent;
+    border-radius: 0px;
+    overflow: hidden;
+
+    border-inline-start: none 0px transparent;
+    border-inline-end: none 0px transparent;
+}
+
+// The list of the bookings takes the place of the grid: it fills the same
+// area, so the mode switch does not move the toolbar.
+.bookings {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--cal-muted) transparent;
+}
+
+.bookings[hidden] {
+    display: none;
+}
+
+appointment-list {
+    display: block;
+    inline-size: 100%;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+h2,
+h3,
+p,
+ul {
+    margin: 0;
+}
+
+.shell {
+    container: calendar / inline-size;
+    //padding: var(--cal-padding);
+    padding: 0px;
+    background: transparent;
+    border: 0px solid var(--cal-border);
+    border-radius: var(--cal-radius);
+    block-size: 100%;
+    max-block-size: 100%;
+    min-block-size: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.toolbar {
+    --tl-line: var(--cal-timeline-line, var(--cal-border));
+    /* Unified chrome strip: match shell toolbar background (same color across both tiers + controls). */
+    --cal-surface: var(--sv-surface-2, var(--shell-nav-bg, var(--color-surface-container-high, var(--color-surface))));
+
+    display: grid;
+    grid-template-columns: minmax(0px, 1fr);
+    grid-template-rows: auto auto;
+    gap: 0;
+    margin: 0 0 1rem;
+    padding: 0;
+    background: var(--cal-surface);
+    border-block-end: 1px solid var(--tl-line);
+}
+
+.toolbar__primary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-inline-size: 0;
+    min-block-size: 2.25rem;
+    padding-inline: 0.5rem;
+    border-block-end: 1px solid color-mix(in oklab, var(--tl-line) 55%, transparent);
+}
+
+.toolbar__secondary {
+    display: flex;
+    align-items: stretch;
+    gap: 0.375rem;
+    min-inline-size: 0;
+    min-block-size: 2.75rem;
+}
+
+.toolbar__secondary .spacing {
+    flex: 1 1 auto;
+    min-inline-size: 0.25rem;
+}
+
+.toolbar .mode {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0px, max-content));
+    grid-auto-flow: column;
+    place-items: stretch;
+    min-block-size: 2.75rem;
+    overflow: hidden;
+    border: 1px solid var(--cal-border);
+    border-radius: var(--cal-control-radius);
+    background: var(--cal-surface);
+}
+
+.toolbar .mode > * {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-1);
+    min-inline-size: 2.5rem;
+    min-block-size: 2.75rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+}
+
+.toolbar .mode > *[aria-pressed='true'] {
+    background: var(--cal-selected);
+    color: var(--cal-accent);
+}
+
+.toolbar .mode ui-icon {
+    --icon-size: var(--size-icon-sm);
+}
+
+.toolbar .switch {
+    flex: 0 1 auto;
+    display: grid;
+    grid-template-columns: minmax(0px, auto) minmax(0px, 1fr) minmax(0px, auto);
+    grid-auto-flow: column;
+    align-items: stretch;
+    place-items: stretch;
+    min-inline-size: 0;
+    max-inline-size: min(100%, 18rem);
+    min-block-size: 2.75rem;
+    overflow: hidden;
+    border: 1px solid var(--cal-border);
+    border-radius: var(--cal-control-radius);
+    background: var(--cal-surface);
+}
+
+.toolbar .switch > * {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: 0;
+    min-inline-size: 0;
+}
+
+.toolbar .switch button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 2.25rem;
+}
+
+.toolbar .switch input {
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    min-inline-size: 8.5rem;
+    max-inline-size: 100%;
+}
+
+.toolbar .switch input::-webkit-calendar-picker-indicator {
+    display: none;
+}
+
+.toolbar .switch input::picker-icon {
+    display: none;
+}
+
+.toolbar .switch input::picker(select) {
+    display: none;
+}
+
+.toolbar .menu {
+    position: relative;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: stretch;
+}
+
+.toolbar-menu__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 2.75rem;
+    border: 1px solid var(--cal-border);
+    border-radius: var(--cal-control-radius);
+    background: var(--cal-surface);
+    color: inherit;
+}
+
+.toolbar-menu__btn[aria-expanded='true'] {
+    background: var(--cal-selected);
+    color: var(--cal-accent);
+}
+
+.toolbar-menu {
+    position: absolute;
+    inset-block-start: calc(100% + 0.25rem);
+    inset-inline-end: 0;
+    z-index: 20;
+    min-inline-size: 10.5rem;
+    display: grid;
+    gap: 0.125rem;
+    padding: 0.25rem;
+    border: 1px solid var(--cal-border);
+    border-radius: var(--cal-control-radius);
+    background: var(--cal-surface);
+    box-shadow: 0 10px 28px -12px color-mix(in oklab, #000 45%, transparent);
+}
+
+.toolbar-menu[hidden] {
+    display: none;
+}
+
+.toolbar-menu button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    inline-size: 100%;
+    min-block-size: 2.25rem;
+    padding: 0.4rem 0.55rem;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--cal-text);
+    font: inherit;
+    font-size: var(--font-size-label);
+    text-align: start;
+}
+
+.toolbar-menu button:hover {
+    background: var(--cal-selected);
+}
+
+h2 {
+    font-size: var(--font-size-heading);
+    line-height: var(--line-height-snug);
+}
+
+.controls,
+.control-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .375rem;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    background-color: transparent;
+}
+
+button,
+input {
+    block-size: stretch;
+    max-block-size: stretch;
+    min-block-size: fit-content;
+    border: 0px solid var(--cal-border);
+    border-radius: 0px;/*var(--cal-control-radius);*/
+    background: var(--cal-surface);
+    background-clip: content-box;
+    background-origin: content-box;
+    color: inherit;
+    font: inherit;
+    padding: 0px;
+}
+
+.control-group {
+    button,
+    input {
+        block-size: stretch;
+        max-block-size: stretch;
+        min-block-size: fit-content;
+        border: 1px solid var(--cal-border);
+        border-radius: var(--cal-control-radius);
+        background: var(--cal-surface);
+        background-clip: padding-box;
+        background-origin: padding-box;
+        color: inherit;
+        font: inherit;
+        padding-inline: 1rem;
+    }
+}
+
+button {
+    padding-inline: 0px;;
+    cursor: pointer;
+    place-content: center;
+    place-items: center;
+    text-align: center;
+}
+
+input {
+    max-inline-size: 100%;
+    padding-inline: .5rem;
+}
+
+[data-action='prev'],
+[data-action='next'] {
+    min-inline-size: 2.75rem;
+    font-size: var(--font-size-display);
+}
+
+button:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--cal-accent);
+    outline-offset: -3px;
+}
+
+button[aria-pressed='true'] {
+    border-color: var(--cal-accent);
+    background: var(--cal-selected);
+}
+
+.weekdays,
+.month-grid {
+    display: grid;
+    /*gap: .25rem;*/
+    gap: 0px;
+
+    column-rule: 1px solid var(--color-border);
+    row-rule: 1px solid var(--color-border);
+}
+
+.weekdays,
+.month-grid {
+    grid-template-columns: var(--cal-month-week-column, 1.5rem) repeat(7, minmax(0, 1fr));
+}
+
+.spacing {
+    flex: 1;
+}
+
+// The buttons of the window. They are styled by the toolbar: the strip of
+// the calendar gives them the shape of the other controls.
+//
+// The maximize button is not needed on a narrow screen: the window takes the
+// whole screen there anyway.
+.schedule-dialog__close,
+.schedule-dialog__maximize {
+    place-items: center;
+    color: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    place-content: center;
+    text-align: center;
+
+    place-content: center;
+    place-items: center;
+    display: flex;
+}
+
+.schedule-dialog__maximize {
+    display: none;
+}
+
+@media (width >= 48rem) {
+    .schedule-dialog__maximize {
+        display: inline-grid;
+    }
+}
+
+.weekdays {
+    padding-block: 0px;
+    color: var(--cal-muted);
+    font-size: var(--font-size-label);
+    text-align: center;
+    block-size: 2rem;
+    border-block-end: 1px solid var(--color-border);
+    place-items: center;
+    place-content: center;
+    grid-template-rows: minmax(0px, 1fr);
+}
+
+.weekdays__spacer {
+    min-inline-size: 0;
+}
+
+.month-week-heading {
+    display: grid;
+    place-items: center;
+    min-inline-size: 0;
+    min-block-size: 3rem;
+    padding: .25rem 0px;
+    border: 0;
+    border-radius: .25rem;
+    background: transparent;
+    color: var(--cal-muted);
+    font-size: var(--font-size-meta);
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+    line-height: var(--line-height-tight);
+    cursor: pointer;
+    touch-action: manipulation;
+    opacity: 0.5;
+    text-align: center;
+}
+
+.month-week-heading:hover {
+    background: var(--cal-selected);
+    color: var(--cal-accent);
+}
+
+.month-week-heading[aria-hidden='true'] {
+    cursor: default;
+}
+
+.month-week-heading[aria-hidden='true']:hover {
+    background: transparent;
+    color: var(--cal-muted);
+}
+
+.day-cell {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: .125rem;
+    min-inline-size: 0;
+    min-block-size: 3rem;
+    /*padding: .25rem .125rem;*/
+    padding: 1px;
+    font-variant-numeric: tabular-nums;
+    place-items: center;
+    place-content: center;
+    text-align: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    grid-template-columns: minmax(0, 1fr) auto;
+    scroll-snap-align: start;
+
+    &:has(.day-count) {
+
+        .day-number {
+            translate: 0.5rem 0px;
+        }
+
+    }
+
+    .day-count {
+        translate: 0px -0.5rem;
+    }
+}
+
+.day-cell.outside {
+    color: var(--cal-muted);
+    background: var(--cal-subtle);
+    background-clip: content-box;
+    background-origin: content-box;
+    content-visibility: auto;
+}
+
+.day-cell[aria-pressed='true'] {
+    border-color: var(--cal-accent);
+    background: var(--cal-selected);
+    color: var(--cal-text);
+}
+
+.day-cell[aria-current='date'] .day-number {
+    color: var(--cal-accent);
+    font-weight: 750;
+    text-decoration: underline;
+    text-underline-offset: .15em;
+}
+
+.day-count {
+    padding-inline: .25em;
+    border-radius: .375rem;
+    background: var(--cal-selected);
+    color: var(--cal-text);
+    font-size: var(--font-size-meta);
+    inline-size: 1rem;
+
+    padding-block: 0.1rem;
+    place-content: center;
+    place-items: center;
+    text-align: center;
+}
+
+.day-preview {
+    display: none;
+}
+
+// Месячный режим: единая лента недель, уходящая в обе стороны.
+// Привязка идёт к строкам недель, заголовок дней недели остаётся на виду.
+.month-view {
+    --tl-line: var(--cal-timeline-line, var(--cal-border));
+
+    position: relative;
+    flex: 1 1 auto;
+    min-block-size: 0;
+    cursor: grab;
+    user-select: none;
+    // Потолок для автономного использования: по умолчанию высоту задаёт контейнер.
+    max-block-size: min(100%, calc(2.5rem * 12));
+    max-block-size: calc-size(stretch, min(size, calc(2.5rem * 12)));/*var(--cal-month-height, min(calc(3rem * 6), 100%));*/
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-block: contain;
+    scroll-snap-type: block proximity;
+    scrollbar-width: thin;
+    // `mix-blend-mode: lighten` здесь был ошибкой: режим смешивания
+    // осветляет слой вместе с его содержимым, поэтому в светлой теме
+    // тёмный текст и числа дней бледнели и становились нечитаемыми.
+    // Режим смешивания нужен только ради прозрачности, а прозрачность
+    // задаётся цветом.
+    border: solid 1px var(--tl-line);
+    scrollbar-width: none;
+
+    border-inline-start: none 0px transparent;
+    border-inline-end: none 0px transparent;
+
+    @media screen and (width < 36rem) {
+        max-block-size: calc-size(stretch, min(size, calc(2.5rem * 8)));
+        max-block-size: min(100%, calc(2.5rem * 8));
+    }
+}
+
+// Привязка идёт к строкам недель — они и есть строки ленты.
+.month-week-heading {
+    scroll-snap-align: start;
+}
+
+.month-view>.weekdays {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 3;
+    background: var(--cal-surface);
+}
+
+// Ползунок длительности недели.
+.week-range {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: .75rem;
+    padding-block: .125rem;
+}
+
+// Ползунок показывается только в недельном режиме.
+.week-range[hidden] {
+    display: none;
+}
+
+.control-group[hidden] {
+    display: none;
+}
+
+.week-range__label {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    color: var(--cal-muted);
+    font-size: var(--font-size-label);
+    white-space: nowrap;
+}
+
+.week-range__value {
+    min-inline-size: 1.5em;
+    color: var(--cal-text);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+}
+
+.week-range__input {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    min-block-size: 2.75rem;
+    padding-inline: .25rem;
+    border: 0;
+    border-radius: var(--cal-control-radius);
+    background: transparent;
+    background-clip: border-box;
+    accent-color: var(--cal-accent);
+    cursor: pointer;
+}
+
+.agenda {
+    flex-basis: fit-content;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-inline-size: 0;
+    padding: .625rem;
+    border: none 0px transparent;
+    border-radius: var(--cal-control-radius);
+    max-block-size: 100%;
+    max-block-size: stretch;
+    block-size: auto;
+    overflow: hidden;
+    overflow-y: auto;
+}
+
+.agenda-title {
+    margin-block-end: .5rem;
+    // The items of the list carry a left border, so the title is offset by
+    // the same amount and the column reads as one.
+    padding-inline-start: calc(.5rem + .25rem);
+    font-size: var(--font-size-title);
+    text-align: start;
+}
+
+.empty,
+.event-time {
+    color: var(--cal-muted);
+    font-size: var(--font-size-label);
+}
+
+.event-list {
+    display: grid;
+    gap: .375rem;
+    padding: 0;
+    list-style: none;
+}
+
+.event {
+    display: grid;
+    gap: .125rem;
+    inline-size: 100%;
+    padding: .375rem .5rem;
+    border-inline-start: .25rem solid var(--cal-accent);
+    background: var(--cal-event-bg);
+    background: var(--cal-event-bg,
+            color-mix(in oklab, var(--cal-accent) 12%, var(--cal-surface)));
+    // The button reset centres its content, so the agenda item is set back to
+    // the start edge: the time and the title read as one column.
+    place-content: start;
+    place-items: start stretch;
+    text-align: start;
+    border-radius: 0.5rem;
+}
+
+.event-time,
+.event-title {
+    inline-size: 100%;
+    text-align: start;
+}
+
+.event-title {
+    overflow-wrap: anywhere;
+}
+
+@container calendar (width >=36rem) {
+    .day-cell {
+        grid-template-columns: minmax(0, 1fr) auto;
+        /*justify-items: start;
+        align-items: start;*/
+        min-block-size: 4.5rem;
+        padding: 1px;
+    }
+
+    .day-preview {
+        display: block;
+        grid-column: 1 / -1;
+        min-inline-size: 0;
+        max-inline-size: 100%;
+        overflow: hidden;
+        font-size: var(--font-size-label);
+        text-align: start;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+// Hour sizes include the 1px gutter, so event positions match the hour lines.
+.timeline {
+    --tl-axis: var(--cal-timeline-axis, clamp(2.5rem, 20cqi, 3.8rem));
+    --tl-header: 2.5rem;
+    --tl-lane: var(--cal-timeline-lane, 3.5rem);
+    --tl-week-hour: var(--cal-timeline-week-hour, 3.5rem);
+    --tl-day-hour: var(--cal-timeline-day-hour, 7rem);
+    --tl-day-row: var(--cal-timeline-day-row, 3.5rem);
+    --tl-staff-column: var(--cal-timeline-staff-column, 8rem);
+    --tl-day: var(--cal-timeline-day-width, 6rem);
+    --tl-week-day: var(--tl-day);
+    --tl-line: var(--cal-timeline-line, var(--cal-border));
+    --tl-surface: var(--cal-surface);
+    --tl-axis-bg: var(--cal-subtle);
+
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    min-block-size: 0;
+    cursor: grab;
+    user-select: none;
+    // Потолок для автономного использования: по умолчанию высоту задаёт контейнер.
+    max-block-size: var(--cal-timeline-height, none);
+    block-size: fit-content;
+    overflow: auto;
+    overscroll-behavior-inline: contain;
+    overscroll-behavior-block: contain;
+    scroll-snap-type: both proximity;
+    scroll-padding-block-start: calc(var(--tl-header) + 1px);
+    scroll-padding-inline-start: calc(var(--tl-axis) + 1px);
+    scrollbar-width: thin;
+    border: 1px solid var(--tl-line);
+    background: var(--tl-surface);
+    inline-size: stretch;
+    max-inline-size: stretch;
+    border-radius: 0px;
+    font-size: 0.8rem;
+
+    border-inline-start: none 0px transparent;
+    border-inline-end: none 0px transparent;
+}
+
+@supports (height: 1dvh) {
+    .timeline {
+        /*max-block-size: var(--cal-timeline-height, min(34rem, 55dvh));*/
+    }
+}
+
+.timeline:focus-visible {
+    outline: 2px solid var(--cal-accent);
+    outline-offset: 2px;
+}
+
+.timeline-grid {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    gap: 1px;
+    background: var(--tl-line);
+    min-inline-size: 100%;
+    inline-size: max-content;
+}
+
+.timeline-grid--week {
+    // Ширину колонок задаёт JS: она подбирается под ширину контейнера
+    // и длину периода, поэтому рядом всегда видно ровно range дней.
+    grid-template-columns: var(--tl-axis) repeat(7, var(--tl-week-day));
+}
+
+.timeline-grid--day {
+    inline-size: fit-content;
+    grid-template-columns: var(--tl-axis) repeat(24, calc(var(--tl-day-hour) - 1px));
+    grid-template-rows: var(--tl-header);
+    grid-auto-rows: minmax(var(--tl-lane), 1fr);
+    min-block-size: fit-content;
+    block-size: calc(2.5rem * 8);
+    max-block-size: stretch;
+}
+
+.timeline-grid--day-mobile {
+    inline-size: fit-content;
+    min-inline-size: 100%;
+}
+
+// Дни дневного режима лежат вдоль оси времени: рядом на широком
+// контейнере, друг под другом — на узком.
+.day-strip {
+    position: relative;
+    display: flex;
+}
+
+.day-strip--inline {
+    flex-direction: row;
+    inline-size: max-content;
+}
+
+.day-strip--block {
+    display: none;
+    flex-direction: column;
+    block-size: max-content;
+}
+
+.day-block {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+}
+
+@container calendar (width <36rem) {
+    .day-strip--inline {
+        display: none;
+    }
+
+    .day-strip--block {
+        display: flex;
+    }
+}
+
+.timeline-slot {
+    background: var(--tl-surface);
+    pointer-events: none;
+}
+
+// column-rule alone is not a feature test: it also exists for multicol.
+@supports (row-rule: 1px solid currentColor) and (column-rule-visibility-items: all) {
+    .timeline-grid {
+        background: var(--tl-surface);
+        column-rule: 1px solid var(--tl-line);
+        row-rule: 1px solid var(--tl-line);
+        rule-break: none;
+        rule-visibility-items: all;
+    }
+
+    .timeline-slot {
+        background: transparent;
+    }
+}
+
+// A full-width row target and a full-height column target can snap independently.
+.timeline-snap {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.timeline-snap--row {
+    scroll-snap-align: start none;
+}
+
+.timeline-snap--column {
+    scroll-snap-align: none start;
+}
+
+.timeline-axis {
+    position: sticky;
+    display: block;
+    min-inline-size: 0;
+    padding: .5rem;
+    overflow: hidden;
+    background: var(--tl-axis-bg);
+    color: var(--cal-muted);
+    font-size: var(--font-size-label);
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    inset: auto;
+    inset-block-start: 0px;
+    inset-inline-start: 0px;
+    scroll-snap-align: start;
+}
+
+.timeline-axis--head,
+.timeline-axis--corner {
+    inset-block-start: 0;
+    z-index: 3;
+    box-shadow: 0 1px var(--tl-line);
+    font-weight: 650;
+}
+
+.timeline-axis--side,
+.timeline-axis--corner {
+    inset-inline-start: 0;
+    border-inline-end: 1px solid var(--tl-line);
+    inset: auto;
+    inset-block-start: auto;
+    inset-inline-start: 0px;
+}
+
+.timeline-axis--side {
+    z-index: 2;
+}
+
+.timeline-axis--corner {
+    z-index: 4;
+    inset-block-start: 0px;
+    inset-inline-start: 0px;
+}
+
+.timeline-axis--head[aria-current='date'] {
+    background: var(--cal-selected);
+    color: var(--cal-accent);
+}
+
+.timeline-axis--staff {
+    color: var(--cal-text);
+    font-weight: 650;
+}
+
+.timeline-day-heading {
+    min-block-size: 0;
+    padding: .5rem;
+    border: 0;
+    border-radius: 0;
+    text-align: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    position: sticky;
+    inset: auto;
+    inset-block-start: 0px;
+    inset-inline-start: auto;
+}
+
+.timeline-day-heading:hover {
+    background: var(--cal-selected);
+    color: var(--cal-accent);
+}
+
+.timeline-event {
+    position: absolute;
+    z-index: 1;
+    display: block;
+    min-inline-size: 0;
+    min-block-size: 0;
+    inline-size: auto;
+    padding: .2rem .35rem;
+    overflow: hidden;
+    border-inline-start-width: .2rem;
+    background: var(--cal-timeline-event-bg, var(--cal-selected));
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-snug);
+}
+
+.timeline-event :is(.event-time, .event-title) {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.timeline-event--all-day {
+    inset: 2px;
+}
+
+.timeline-event--point {
+    border-inline-start-style: dashed;
+}
+
+.timeline-grid--week .timeline-event--timed {
+    inset-block-start: calc(var(--tl-start) * var(--tl-week-hour));
+    inset-inline-start: calc(var(--tl-lane-start) + 1px);
+    inline-size: max(1px, calc(var(--tl-lane-width) - 2px));
+    block-size: max(1px, calc(var(--tl-duration) * var(--tl-week-hour) - 1px));
+}
+
+.timeline-grid--day .timeline-event--timed {
+    inset-block: 2px;
+    inset-inline-start: calc(var(--tl-start) * var(--tl-day-hour));
+    inline-size: max(1px, calc(var(--tl-duration) * var(--tl-day-hour) - 1px));
+}
+
+.timeline-grid--day-mobile .timeline-event--timed {
+    inset-block: auto;
+    inset-inline: auto;
+    inset-block-start: calc(var(--tl-start) * var(--tl-day-row) + 2px);
+    inset-inline-start: calc(var(--tl-lane-start, 0%) + 2px);
+    inline-size: max(1px, calc(var(--tl-lane-width, 100%) - 4px));
+    block-size: max(1px, calc(var(--tl-duration) * var(--tl-day-row) - 1px));
+}
+
+/* Mouse grab-to-scroll (ported from Svelte calendar). */
+.calendar-drag-active :is(.month-view, .timeline) {
+    cursor: grabbing;
+    user-select: none;
+    scroll-snap-type: none;
+}
+
+.calendar-drag-active :is(.month-view, .timeline) * {
+    pointer-events: none;
+}
+
+.calendar-drag-active :is(.month-view, .timeline) :is(.day-cell, .timeline-day-heading, .timeline-event, .event, .month-week-heading) {
+    cursor: grabbing;
+}
+
+
+.time {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.time[hidden] {
+    display: none;
+}
+
+.time .cw-time {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1rem;
+    align-content: start;
+}
+
+@media (min-width: 42rem) {
+    .time .cw-time {
+        grid-template-columns: minmax(16rem, 1fr) minmax(18rem, 1.2fr);
+        align-items: start;
+    }
+    .time .cw-time__clock {
+        grid-column: 1 / -1;
+    }
+}
+
+.time .cw-time__clock {
+    display: grid;
+    gap: 0.25rem;
+    padding: 1rem;
+    border: 1px solid var(--cal-border);
+    border-radius: 14px;
+    background: var(--cal-subtle);
+}
+
+.time .cw-time__now {
+    font-family: var(--font-family-mono, ui-monospace, monospace);
+    font-size: clamp(2rem, 8cqi, 3.25rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+    color: var(--cal-text);
+}
+
+.time .cw-time__date,
+.time .cw-time__zone {
+    color: var(--cal-muted);
+    font-size: 0.85rem;
+}
+
+.time .cw-card {
+    display: grid;
+    gap: 0.65rem;
+    padding: 0.85rem;
+    border: 1px solid var(--cal-border);
+    border-radius: 14px;
+    background: var(--cal-surface);
+    min-inline-size: 0;
+}
+
+.time .cw-card__title {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 650;
+}
+
+.time .cw-card__form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+}
+
+.time .cw-card__form input,
+.time .cw-card__form select {
+    min-block-size: 2.25rem;
+    padding: 0.3rem 0.5rem;
+    border: 1px solid var(--cal-border);
+    border-radius: 8px;
+    background: var(--cal-surface);
+    color: var(--cal-text);
+    font: inherit;
+    font-size: 0.85rem;
+    min-inline-size: 0;
+}
+
+.time .cw-card__form input[type="text"] {
+    flex: 1 1 8rem;
+}
+
+.time .cw-card__form button {
+    min-block-size: 2.25rem;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--cal-accent);
+    border-radius: 8px;
+    background: var(--cal-accent);
+    color: #fff;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.time .cw-card__list {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.time .cw-card__row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--cal-border);
+    border-radius: 10px;
+    background: var(--cal-subtle);
+    min-inline-size: 0;
+}
+
+.time .cw-card__row-main {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    display: grid;
+    gap: 0.1rem;
+}
+
+.time .cw-card__row-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.time .cw-card__row-sub {
+    color: var(--cal-muted);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.time .cw-card__row-time {
+    font-family: var(--font-family-mono, ui-monospace, monospace);
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.time .cw-card__icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--cal-muted);
+    cursor: pointer;
+}
+
+.time .cw-card__icon-btn:hover {
+    background: color-mix(in oklab, var(--cal-text) 8%, transparent);
+    color: var(--cal-text);
+}
+
+.time .cw-card__empty {
+    margin: 0;
+    color: var(--cal-muted);
+    font-size: 0.82rem;
+}
+
+.time .cw-card__notice {
+    margin: 0;
+    color: var(--cal-accent);
+    font-size: 0.82rem;
+}
+
+@container calendar (width < 34rem) {
+    .toolbar__secondary {
+        flex-wrap: wrap;
+    }
+    .toolbar__secondary .spacing {
+        display: none;
+    }
+    .toolbar .mode {
+        flex: 1 1 auto;
+    }
+    .toolbar .switch {
+        order: 3;
+        flex: 1 1 100%;
+        max-inline-size: none;
+    }
+    .toolbar .switch input {
+        min-inline-size: 0;
+        inline-size: 100%;
+    }
+}

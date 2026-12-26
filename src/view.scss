@@ -1,0 +1,24 @@
+:host {
+    --cw-cal-bg: var(--color-surface, light-dark(#ffffff, #131318));
+    --cw-cal-fg: var(--color-on-surface, light-dark(#1b1b1f, #e6e1e5));
+    --cw-cal-muted: var(--color-on-surface-variant, light-dark(#5e5e66, #c4c6d0));
+    --cw-cal-line: var(--color-outline-variant, color-mix(in oklab, var(--cw-cal-fg) 16%, transparent));
+    --cw-cal-accent: var(--color-primary, light-dark(#3b5bdb, #8aa8ff));
+
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    min-block-size: 0;
+    inline-size: 100%;
+    min-inline-size: 0;
+    color: var(--cw-cal-fg);
+    font-family: var(--font-family, system-ui, sans-serif);
+    background: var(--cw-cal-bg);
+    color-scheme: inherit;
+}
+
+cw-calendar {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    min-inline-size: 0;
+}
