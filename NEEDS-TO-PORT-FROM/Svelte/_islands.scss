@@ -1,0 +1,204 @@
+@use '../mixins' as *;
+
+// ─── Острова: ThemeToggle (§5.12, §7) и Toasts (§5.13) ───────────────────────
+
+@layer islands {
+  .theme-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    width: auto;
+    height: auto;
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .theme-toggle__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+      color var(--dur) var(--ease),
+      border-color var(--dur) var(--ease);
+
+    @include focus-ring;
+
+    &:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+  }
+
+  .theme-toggle__menu-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background-color: transparent;
+    border: 0;
+    border-radius: var(--radius-pill);
+    color: var(--ink-2);
+    cursor: pointer;
+    transition:
+      color var(--dur) var(--ease),
+      background-color var(--dur) var(--ease);
+
+    @include focus-ring;
+
+    &:hover,
+    &[aria-expanded='true'] {
+      background-color: color-mix(in sRGB, var(--accent) 12%, transparent);
+      color: var(--ink);
+    }
+  }
+
+  .theme-toggle__icon {
+    display: block;
+  }
+
+  .theme-toggle__menu {
+    position: absolute;
+    z-index: 10;
+    top: calc(100% + var(--space-8));
+    right: 0;
+    display: grid;
+    gap: var(--space-4);
+    min-width: 180px;
+    padding: var(--space-8);
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-chip);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .theme-toggle__accent {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    min-height: 44px;
+    padding-inline: var(--space-12);
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-chip);
+    color: var(--ink-2);
+    font-family: inherit;
+    font-size: 0.9375rem;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      color var(--dur) var(--ease),
+      background-color var(--dur) var(--ease);
+
+    @include focus-ring;
+
+    &:hover {
+      background-color: var(--surface-lilac);
+      color: var(--ink);
+    }
+
+    &[aria-pressed='true'] {
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+  }
+
+  // Образцы акцентов — те же пресеты, что и --accent: без фильтров и сырых hex.
+  .theme-toggle__swatch {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    background-color: var(--preset-pink);
+    border-radius: var(--radius-pill);
+  }
+
+  .theme-toggle__accent[data-accent-option='gold'] .theme-toggle__swatch {
+    background-color: var(--preset-gold);
+  }
+
+  .theme-toggle__accent[data-accent-option='lilac'] .theme-toggle__swatch {
+    background-color: var(--preset-lilac);
+  }
+
+  .theme-toggle__accent[data-accent-option='green'] .theme-toggle__swatch {
+    background-color: var(--preset-green);
+  }
+
+  .theme-toggle__accent[data-accent-option='blue'] .theme-toggle__swatch {
+    background-color: var(--preset-blue);
+  }
+
+  // ─── Toasts (§5.13) ──────────────────────────────────────────────────────────
+
+  .toasts {
+    position: fixed;
+    z-index: 200;
+    right: var(--space-16);
+    bottom: var(--space-16);
+    display: grid;
+    gap: var(--space-8);
+    justify-items: end;
+    max-width: min(360px, calc(100vw - var(--space-32)));
+    pointer-events: none;
+  }
+
+  .toasts__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    padding: var(--space-12) var(--space-16);
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-chip);
+    box-shadow: var(--shadow-sm);
+    color: var(--ink);
+    font-size: 0.9375rem;
+    pointer-events: auto;
+  }
+
+  .toasts__text {
+    min-width: 0;
+  }
+
+  .toasts__close {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    background-color: transparent;
+    border: 0;
+    border-radius: var(--radius-pill);
+    color: var(--ink-3);
+    cursor: pointer;
+    transition: color var(--dur) var(--ease);
+
+    @include focus-ring;
+
+    &:hover {
+      color: var(--ink);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .theme-toggle__button,
+    .theme-toggle__menu-button,
+    .theme-toggle__accent,
+    .toasts__close {
+      transition: none;
+    }
+  }
+}

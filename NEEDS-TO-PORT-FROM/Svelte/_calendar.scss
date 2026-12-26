@@ -1,0 +1,639 @@
+// Календарь записи: сетки месяца, недели и дня (порт из ScheduleCalendar).
+// Классы строятся императивно в src/lib/calendar-dom.ts, поэтому стили
+// глобальные и привязаны к токенам сайта. Компонент-обёртка — остров
+// src/components/islands/Calendar.svelte (контейнер `calendar`).
+
+$cal-line: var(--line);
+$cal-surface: var(--surface);
+$cal-subtle: var(--surface-lilac);
+$cal-selected: color-mix(in sRGB, var(--accent) 14%, transparent);
+$cal-accent: var(--accent);
+$cal-text: var(--ink);
+$cal-muted: var(--ink-3);
+
+// ─── Месяц ───────────────────────────────────────────────────────────────────
+
+@layer calendar {
+  .month-view {
+    --tl-line: #{$cal-line};
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+    max-block-size: 30rem;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-block: contain;
+    scroll-axis-lock: none;
+    cursor: grab;
+    user-select: none;
+    scroll-snap-type: block proximity;
+    scrollbar-width: none;
+    border-block: 1px solid $cal-line;
+    border-radius: var(--radius-chip);
+    background: $cal-surface;
+
+    @media screen and (width < 36rem) {
+      max-block-size: 20rem;
+    }
+  }
+
+  .month-view > .weekdays {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 3;
+    background: $cal-surface;
+  }
+
+  .weekdays,
+  .month-grid {
+    display: grid;
+    grid-template-columns: minmax(1.5rem, 2rem) repeat(7, minmax(0, 1fr));
+    gap: 0;
+    scroll-snap-type: block proximity;
+  }
+
+  .weekdays {
+    padding-block: 0;
+    color: $cal-muted;
+    font-size: 0.8125rem;
+    text-align: center;
+    block-size: 2rem;
+    border-block-end: 1px solid $cal-line;
+    place-items: center;
+  }
+
+  .weekdays__spacer {
+    min-inline-size: 0;
+  }
+
+  .month-week-heading {
+    display: grid;
+    place-items: center;
+    min-inline-size: 0;
+    min-block-size: 3rem;
+    padding: 0.25rem 0;
+    border: 0;
+    border-radius: 0.375rem;
+    background: transparent;
+    color: $cal-muted;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    line-height: 1.2;
+    cursor: pointer;
+    touch-action: manipulation;
+    opacity: 0.7;
+    text-align: center;
+    scroll-snap-align: start;
+
+    &:hover {
+      background: $cal-selected;
+      color: $cal-text;
+    }
+
+    &:focus-visible {
+      outline: 3px solid $cal-accent;
+      outline-offset: -3px;
+    }
+  }
+
+  .day-cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    justify-items: center;
+    align-content: start;
+    gap: 0.125rem;
+    min-inline-size: 0;
+    min-block-size: 3rem;
+    padding: 2px;
+    border: 1px solid transparent;
+    border-radius: 0.375rem;
+    background: transparent;
+    color: $cal-text;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    scroll-snap-align: start;
+    position: relative;
+
+    &:hover {
+      background: $cal-selected;
+    }
+
+    &:focus-visible {
+      outline: 3px solid $cal-accent;
+      outline-offset: -3px;
+      z-index: 1;
+    }
+
+    .day-number {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      justify-self: center;
+      display: grid;
+      place-items: center;
+      inline-size: 1.75rem;
+      block-size: 1.75rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.875rem;
+    }
+
+    &:has(.day-count) .day-number {
+      grid-column: 1;
+      justify-self: start;
+      translate: 0.25rem 0;
+    }
+
+    .day-count {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: center;
+      padding-inline: 0.35em;
+      border-radius: 0.375rem;
+      background: $cal-selected;
+      color: $cal-text;
+      font-size: 0.6875rem;
+      line-height: 1.4;
+      translate: -0.15rem 0;
+    }
+
+    .day-slot {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      justify-self: center;
+    }
+
+    .day-preview {
+      grid-column: 1 / -1;
+      grid-row: 3;
+    }
+  }
+
+  .day-cell.outside {
+    color: $cal-muted;
+    background: color-mix(in sRGB, var(--surface-lilac) 55%, transparent);
+  }
+
+  .day-cell[aria-pressed='true'] {
+    border-color: $cal-accent;
+    background: $cal-selected;
+    color: $cal-text;
+  }
+
+  .day-cell[aria-current='date'] .day-number {
+    color: $cal-accent;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .day-preview {
+    display: none;
+    grid-column: 1 / -1;
+    grid-row: 3;
+    max-inline-size: 100%;
+    overflow: hidden;
+    color: $cal-muted;
+    font-size: 0.6875rem;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .day-slot {
+    padding-inline: 0.3em;
+    border-radius: var(--radius-pill);
+    font-size: 0.625rem;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .day-slot--free {
+    color: var(--ok);
+  }
+
+  .day-slot--few {
+    color: var(--warn);
+  }
+
+  .day-slot--busy,
+  .day-slot--off {
+    color: $cal-muted;
+  }
+
+  .month-grid {
+    grid-template-rows: auto;
+  }
+
+  .month-grid > .day-cell {
+    border-block-end: 1px solid color-mix(in sRGB, $cal-line 55%, transparent);
+    border-radius: 0;
+  }
+
+  .month-view .day-cell[aria-pressed='true'] {
+    border-color: $cal-accent;
+    border-radius: 0.375rem;
+  }
+
+  // Захват прокрутки мышью: сетка, кнопки-заголовки и события не выделяют текст
+  // и не «липнут» к курсору при перетаскивании.
+  .calendar-drag-active :is(.month-view, .timeline) {
+    cursor: grabbing;
+    user-select: none;
+    scroll-snap-type: none;
+  }
+
+  :where(.calendar-drag-active) :is(.month-view, .timeline) * {
+    pointer-events: none;
+  }
+
+  :where(.calendar-drag-active) :is(.month-view, .timeline) :is(.day-cell, .timeline-day-heading, .timeline-event, .event, .month-week-heading) {
+    cursor: grabbing;
+  }
+
+  // ─── Повестка дня под месяцем ────────────────────────────────────────────────
+
+  .agenda {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    padding: 0.625rem;
+    border-radius: var(--radius-chip);
+    background: $cal-surface;
+  }
+
+  .agenda-title {
+    margin-block-end: 0.5rem;
+    padding-inline-start: calc(0.5rem + 0.25rem);
+    font-size: 1rem;
+    font-weight: 600;
+    text-align: start;
+  }
+
+  .empty,
+  .event-time {
+    color: $cal-muted;
+    font-size: 0.8125rem;
+  }
+
+  .event-list {
+    display: grid;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .event {
+    display: grid;
+    gap: 0.125rem;
+    inline-size: 100%;
+    padding: 0.375rem 0.5rem;
+    border: 0;
+    border-inline-start: 0.25rem solid $cal-accent;
+    border-radius: 0.5rem;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    place-content: start;
+    place-items: start stretch;
+    text-align: start;
+    cursor: pointer;
+
+    @media (hover: hover) {
+      &:hover {
+        background: color-mix(in oklab, $cal-accent 18%, $cal-surface);
+      }
+    }
+
+    &:focus-visible {
+      outline: 3px solid $cal-accent;
+      outline-offset: 2px;
+    }
+  }
+
+  .event-time,
+  .event-title {
+    inline-size: 100%;
+    text-align: start;
+  }
+
+  .event-title {
+    overflow-wrap: anywhere;
+  }
+
+  // ─── Неделя и день: оси времени ──────────────────────────────────────────────
+
+  .timeline {
+    --tl-axis: clamp(3.5rem, 18cqi, 4.5rem);
+    --tl-header: 2.5rem;
+    --tl-lane: 3.5rem;
+    --tl-week-hour: 3.5rem;
+    --tl-day-row: 3.5rem;
+    --tl-staff-column: 10rem;
+    --tl-week-day: 6rem;
+    --tl-line: #{$cal-line};
+    --tl-surface: #{$cal-surface};
+    --tl-axis-bg: #{$cal-subtle};
+
+    position: relative;
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    min-block-size: 0;
+    max-block-size: min(34rem, 70dvh);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-axis-lock: none;
+    cursor: grab;
+    user-select: none;
+    scroll-snap-type: both proximity;
+    scroll-padding-block-start: calc(var(--tl-header) + 1px);
+    scroll-padding-inline-start: calc(var(--tl-axis) + 1px);
+    scrollbar-width: thin;
+    border: 1px solid $cal-line;
+    border-radius: var(--radius-chip);
+    background: $cal-surface;
+    font-size: 0.8rem;
+
+    &:focus-visible {
+      outline: 3px solid $cal-accent;
+      outline-offset: 2px;
+    }
+  }
+
+  .timeline-grid {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    gap: 1px;
+    background: $cal-line;
+    min-inline-size: 100%;
+    inline-size: max-content;
+  }
+
+  .timeline-grid--week {
+    grid-template-columns: var(--tl-axis) repeat(7, var(--tl-week-day));
+  }
+
+  .timeline-grid--day {
+    inline-size: fit-content;
+    grid-template-columns: var(--tl-axis) repeat(24, minmax(4rem, 1fr));
+    grid-template-rows: var(--tl-header);
+    grid-auto-rows: minmax(var(--tl-lane), 1fr);
+    min-block-size: fit-content;
+    block-size: calc(2.5rem * 8);
+    max-block-size: stretch;
+    --tl-day-hour: 4.5rem;
+  }
+
+  .timeline-grid--day-mobile {
+    inline-size: fit-content;
+    min-inline-size: 100%;
+  }
+
+  .day-strip {
+    position: relative;
+    display: flex;
+  }
+
+  .day-strip--inline {
+    flex-direction: row;
+    inline-size: max-content;
+  }
+
+  .day-strip--block {
+    display: none;
+    flex-direction: column;
+    block-size: max-content;
+  }
+
+  .day-block {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+
+  @container calendar (width < 36rem) {
+    .day-strip--inline {
+      display: none;
+    }
+
+    .day-strip--block {
+      display: flex;
+    }
+  }
+
+  .timeline-slot {
+    background: $cal-surface;
+    pointer-events: none;
+  }
+
+  @supports (row-rule: 1px solid currentColor) and (column-rule-visibility-items: all) {
+    .timeline-grid {
+      background: $cal-surface;
+      column-rule: 1px solid $cal-line;
+      row-rule: 1px solid $cal-line;
+      rule-break: none;
+      rule-visibility-items: all;
+    }
+
+    .timeline-slot {
+      background: transparent;
+    }
+  }
+
+  .timeline-snap {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .timeline-snap--row {
+    scroll-snap-align: start none;
+  }
+
+  .timeline-snap--column {
+    scroll-snap-align: none start;
+  }
+
+  .timeline-axis {
+    position: sticky;
+    display: block;
+    min-inline-size: 0;
+    padding: 0.5rem;
+    overflow: hidden;
+    background: var(--tl-axis-bg);
+    color: $cal-muted;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    scroll-snap-align: start;
+  }
+
+  .timeline-axis--head,
+  .timeline-axis--corner {
+    inset-block-start: 0;
+    z-index: 3;
+    box-shadow: 0 1px $cal-line;
+    font-weight: 600;
+  }
+
+  .timeline-axis--side,
+  .timeline-axis--corner {
+    inset-inline-start: 0;
+    inset-block-start: auto;
+    border-inline-end: 1px solid $cal-line;
+  }
+
+  .timeline-axis--side {
+    z-index: 2;
+  }
+
+  .timeline-axis--corner {
+    z-index: 4;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+  }
+
+  .timeline-axis--head[aria-current='date'] {
+    background: $cal-selected;
+    color: var(--ink);
+  }
+
+  .timeline-axis--staff {
+    color: $cal-text;
+    font-weight: 600;
+  }
+
+  .timeline-day-heading {
+    min-block-size: 0;
+    padding: 0.5rem;
+    border: 0;
+    border-radius: 0;
+    background: var(--tl-axis-bg);
+    color: $cal-muted;
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    position: sticky;
+    inset-block-start: 0;
+    inset-inline-start: auto;
+
+    &:hover {
+      background: $cal-selected;
+      color: $cal-text;
+    }
+
+    &:focus-visible {
+      outline: 3px solid $cal-accent;
+      outline-offset: -3px;
+      z-index: 5;
+    }
+  }
+
+  .timeline-event {
+    position: absolute;
+    z-index: 1;
+    display: block;
+    min-inline-size: 0;
+    min-block-size: 0;
+    inline-size: auto;
+    padding: 0.2rem 0.35rem;
+    overflow: hidden;
+    border: 0;
+    border-inline-start: 0.2rem solid $cal-accent;
+    border-radius: 0.25rem;
+    background: color-mix(in oklab, $cal-accent 16%, $cal-surface);
+    color: $cal-text;
+    font: inherit;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    text-align: start;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 3px solid $cal-accent;
+      outline-offset: -2px;
+      z-index: 2;
+    }
+
+    :is(.event-time, .event-title) {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .timeline-event--all-day {
+    inset: 2px;
+  }
+
+  .timeline-event--point {
+    border-inline-start-style: dashed;
+  }
+
+  .timeline-grid--week .timeline-event--timed {
+    inset-block-start: calc(var(--tl-start) * var(--tl-week-hour));
+    inset-inline-start: calc(var(--tl-lane-start) + 1px);
+    inline-size: max(1px, calc(var(--tl-lane-width) - 2px));
+    block-size: max(1px, calc(var(--tl-duration) * var(--tl-week-hour) - 1px));
+  }
+
+  .timeline-grid--day .timeline-event--timed {
+    inset-block: 2px;
+    inset-inline-start: calc(var(--tl-start) * var(--tl-day-hour, 7rem));
+    inline-size: max(1px, calc(var(--tl-duration) * var(--tl-day-hour, 7rem) - 1px));
+  }
+
+  .timeline-grid--day-mobile .timeline-event--timed {
+    inset: auto;
+    inset-block-start: calc(var(--tl-start) * var(--tl-day-row) + 2px);
+    inset-inline-start: calc(var(--tl-lane-start, 0%) + 2px);
+    inline-size: max(1px, calc(var(--tl-lane-width, 100%) - 4px));
+    block-size: max(1px, calc(var(--tl-duration) * var(--tl-day-row) - 1px));
+  }
+
+  .calendar__modes {
+    inline-size: stretch;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+  }
+
+  // На узком контейнере шапка дня в неделе остаётся компактной.
+  @container calendar (width >= 36rem) {
+    .day-preview {
+      display: block;
+      grid-column: 1 / -1;
+      max-inline-size: 100%;
+      overflow: hidden;
+      color: $cal-muted;
+      font-size: 0.6875rem;
+      text-align: start;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .day-cell {
+      min-block-size: 4.5rem;
+      padding: 4px 2px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .timeline,
+    .month-view {
+      scroll-behavior: auto;
+    }
+  }
+}
