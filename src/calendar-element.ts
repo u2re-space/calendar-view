@@ -431,16 +431,18 @@ export class CwCalendar extends HTMLElement {
             </div>
         </div>
     </header>
-    <div id="body" part="body"></div>
-    <div class="week-range" part="range" hidden>
-        <label class="week-range__label" for="range-days">
-            <span class="week-range__text">Дней в неделе</span>
-            <output class="week-range__value" for="range-days"></output>
-        </label>
-        <input class="week-range__input" type="range" id="range-days" min="${RANGE_MIN}" max="${RANGE_MAX}" step="1" aria-label="Количество дней в недельном режиме" />
+    <div class="content" part="content">
+        <div id="body" part="body"></div>
+        <div class="week-range" part="range" hidden>
+            <label class="week-range__label" for="range-days">
+                <span class="week-range__text">Дней в неделе</span>
+                <output class="week-range__value" for="range-days"></output>
+            </label>
+            <input class="week-range__input" type="range" id="range-days" min="${RANGE_MIN}" max="${RANGE_MAX}" step="1" aria-label="Количество дней в недельном режиме" />
+        </div>
+        <div class="bookings" part="bookings" hidden></div>
+        <div class="time" part="time" hidden></div>
     </div>
-    <div class="bookings" part="bookings" hidden></div>
-    <div class="time" part="time" hidden></div>
 </div>`;
 
         this.#period = this.#root.querySelector<HTMLElement>("#period")!;

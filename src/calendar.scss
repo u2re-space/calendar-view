@@ -11,7 +11,7 @@
     --cal-muted: var(--color-on-surface-variant, light-dark(#5e5e66, #c4c6d0));
     --cal-surface: var(--color-surface, light-dark(#ffffff, #131318));
     --cal-subtle: var(--color-surface-container-low, color-mix(in oklab, var(--cal-surface) 90%, var(--cal-text)));
-    --cal-border: var(--color-outline-variant, color-mix(in oklab, var(--cal-text) 16%, transparent));
+    --cal-border: var(--cal-surface, var(--color-surface, light-dark(#ffffff, #131318))/*var(--color-outline-variant, color-mix(in oklab, var(--cal-text) 16%, transparent))*/);
     --cal-accent: var(--color-primary, light-dark(#3b5bdb, #8aa8ff));
     --cal-selected: color-mix(in oklab, var(--cal-accent) 14%, transparent);
     --cal-padding: 0.5rem;
@@ -41,6 +41,8 @@
     inline-size: stretch;
     border: none 0px transparent;
     color-scheme: inherit;
+
+    background-color: var(--sv-surface-2, var(--shell-nav-bg, var(--color-surface-container-high, var(--color-surface))));
 }
 
 ui-icon {
@@ -91,6 +93,8 @@ ui-icon {
 
     border-inline-start: none 0px transparent;
     border-inline-end: none 0px transparent;
+
+    --cal-border: var(--color-outline-variant, color-mix(in oklab, var(--cal-text) 16%, transparent));
 }
 
 // The list of the bookings takes the place of the grid: it fills the same
@@ -130,9 +134,8 @@ ul {
 
 .shell {
     container: calendar / inline-size;
-    //padding: var(--cal-padding);
     padding: 0px;
-    background: transparent;
+    background: var(--cal-surface);
     border: 0px solid var(--cal-border);
     border-radius: var(--cal-radius);
     block-size: 100%;
@@ -140,6 +143,22 @@ ul {
     min-block-size: 0;
     display: flex;
     flex-direction: column;
+    background-color: var(--sv-surface-2, var(--shell-nav-bg, var(--color-surface-container-high, var(--color-surface))));
+}
+
+/* Calendar content frame (rounded, like CWSP-document content card); toolbar stays outside it. */
+.content {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    margin: 0 var(--cal-padding) var(--cal-padding);
+    border: 1px solid var(--cal-border);
+    border-radius: var(--cal-radius);
+    background: var(--cal-surface);
+    border: 0px none transparent;
 }
 
 .toolbar {
@@ -151,10 +170,10 @@ ul {
     grid-template-columns: minmax(0px, 1fr);
     grid-template-rows: auto auto;
     gap: 0;
-    margin: 0 0 1rem;
+    margin: 0 0 0.5rem;
     padding: 0;
     background: var(--cal-surface);
-    border-block-end: 1px solid var(--tl-line);
+    border: 0;
 }
 
 .toolbar__primary {
@@ -164,7 +183,7 @@ ul {
     min-inline-size: 0;
     min-block-size: 2.25rem;
     padding-inline: 0.5rem;
-    border-block-end: 1px solid color-mix(in oklab, var(--tl-line) 55%, transparent);
+    border: 0;
 }
 
 .toolbar__secondary {
@@ -188,9 +207,9 @@ ul {
     place-items: stretch;
     min-block-size: 2.75rem;
     overflow: hidden;
-    border: 1px solid var(--cal-border);
+    border: 0;
     border-radius: var(--cal-control-radius);
-    background: var(--cal-surface);
+    background: var(--sv-surface-2, var(--shell-nav-bg, var(--color-surface-container-high, var(--color-surface))));
 }
 
 .toolbar .mode > * {
@@ -226,9 +245,9 @@ ul {
     max-inline-size: min(100%, 18rem);
     min-block-size: 2.75rem;
     overflow: hidden;
-    border: 1px solid var(--cal-border);
+    border: 0;
     border-radius: var(--cal-control-radius);
-    background: var(--cal-surface);
+    background: var(--sv-surface-2, var(--shell-nav-bg, var(--color-surface-container-high, var(--color-surface))));
 }
 
 .toolbar .switch > * {
@@ -277,7 +296,7 @@ ul {
     align-items: center;
     justify-content: center;
     min-inline-size: 2.75rem;
-    border: 1px solid var(--cal-border);
+    border: 0;
     border-radius: var(--cal-control-radius);
     background: var(--cal-surface);
     color: inherit;
@@ -297,7 +316,7 @@ ul {
     display: grid;
     gap: 0.125rem;
     padding: 0.25rem;
-    border: 1px solid var(--cal-border);
+    border: 0;
     border-radius: var(--cal-control-radius);
     background: var(--cal-surface);
     box-shadow: 0 10px 28px -12px color-mix(in oklab, #000 45%, transparent);
@@ -597,11 +616,9 @@ button[aria-pressed='true'] {
     // тёмный текст и числа дней бледнели и становились нечитаемыми.
     // Режим смешивания нужен только ради прозрачности, а прозрачность
     // задаётся цветом.
-    border: solid 1px var(--tl-line);
+    border: 0;
     scrollbar-width: none;
-
-    border-inline-start: none 0px transparent;
-    border-inline-end: none 0px transparent;
+    border-block-end: 1px solid var(--cal-border);
 
     @media screen and (width < 36rem) {
         max-block-size: calc-size(stretch, min(size, calc(2.5rem * 8)));
@@ -785,15 +802,12 @@ button[aria-pressed='true'] {
     scroll-padding-block-start: calc(var(--tl-header) + 1px);
     scroll-padding-inline-start: calc(var(--tl-axis) + 1px);
     scrollbar-width: thin;
-    border: 1px solid var(--tl-line);
+    border: 0;
     background: var(--tl-surface);
     inline-size: stretch;
     max-inline-size: stretch;
-    border-radius: 0px;
+    border-radius: 0;
     font-size: 0.8rem;
-
-    border-inline-start: none 0px transparent;
-    border-inline-end: none 0px transparent;
 }
 
 @supports (height: 1dvh) {
