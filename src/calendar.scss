@@ -5,6 +5,54 @@
 // tokens (mapped in styles/_calendar.scss); everything else is scoped to the
 // markup the component creates.
 
+@property --cal-text { 
+    syntax: "<color>"; 
+    inherits: true; 
+    initial-value: #0000; 
+}
+
+@property --cal-text {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #0000;
+}
+
+@property  --cal-muted {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #0000;
+}
+
+@property --cal-surface {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #0000;
+}
+
+@property --cal-subtle {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #0000;
+}
+
+@property --cal-border { 
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #0000;
+}
+
+@property --cal-accent {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #0000;
+}
+
+@property --cal-selected {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #0000;
+}
+
 :host {
     /* Map the ported component's token surface onto Veela/fl-ui tokens. */
     --cal-text: var(--color-on-surface, light-dark(#1b1b1f, #e6e1e5));
@@ -32,6 +80,8 @@
     --space-2: 0.375rem;
     --space-3: 0.5rem;
     --space-4: 0.75rem;
+
+    --cal-control-bg: color-mix(in oklab, var(--cal-surface) 96%, #000);
 
     display: block;
     color: var(--cal-text);
@@ -94,7 +144,6 @@ ui-icon {
     border-inline-start: none 0px transparent;
     border-inline-end: none 0px transparent;
 
-    --cal-control-bg: color-mix(in oklab, var(--cal-surface) 96%, #000);
     background: var(--cal-control-bg);;
 
     --cal-border: var(--sv-surface-2, var(--shell-nav-bg, var(--color-surface-container-high, var(--color-surface))));
@@ -146,13 +195,10 @@ ul {
     min-block-size: 0;
     display: flex;
     flex-direction: column;
-    --cal-control-bg: color-mix(in oklab, var(--cal-surface) 96%, #000);
 }
 
 /* Calendar content frame (rounded, like CWSP-document content card); toolbar stays outside it. */
 .content {
-    --cal-control-bg: color-mix(in oklab, var(--cal-surface) 96%, #000);
-
     flex: 1 1 auto;
     min-block-size: 0;
     min-inline-size: 0;
@@ -171,8 +217,7 @@ ul {
     /* Unified chrome strip: match shell toolbar background (same color across both tiers + controls). */
     --cal-surface: var(--sv-surface-2, var(--shell-nav-bg, var(--color-surface-container-high, var(--color-surface))));
     /* Buttons/segments sit slightly darker than the strip in both themes (no borders). */
-    --cal-control-bg: color-mix(in oklab, var(--cal-surface) 96%, #000);
-    
+
     display: grid;
     grid-template-columns: minmax(0px, 1fr);
     grid-template-rows: auto auto;
@@ -383,7 +428,7 @@ input {
     min-block-size: fit-content;
     border: 0px solid var(--cal-border);
     border-radius: 0px;/*var(--cal-control-radius);*/
-    background: var(--cal-surface);
+    background: var(--cal-control-bg);
     background-clip: content-box;
     background-origin: content-box;
     color: inherit;
@@ -440,7 +485,6 @@ button[aria-pressed='true'] {
 
 .weekdays,
 .month-grid {
-    --cal-control-bg: color-mix(in oklab, var(--cal-surface) 96%, #000);
     --color-border: var(--sv-surface-2, var(--shell-nav-bg, var(--color-surface-container-high, var(--color-surface))));
 
     display: grid;
@@ -558,6 +602,7 @@ button[aria-pressed='true'] {
     touch-action: manipulation;
     grid-template-columns: minmax(0, 1fr) auto;
     scroll-snap-align: start;
+    border: 0px none transparent;
 
     &:has(.day-count) {
 
@@ -574,15 +619,15 @@ button[aria-pressed='true'] {
 
 .day-cell.outside {
     color: var(--cal-muted);
-    background: var(--cal-subtle);
+    background: color-mix(in oklab, var(--cal-accent) 10%, var(--cal-control-bg));
     background-clip: content-box;
     background-origin: content-box;
     content-visibility: auto;
 }
 
 .day-cell[aria-pressed='true'] {
-    border-color: var(--cal-accent);
-    background: var(--cal-selected);
+    /*border-color: var(--cal-accent);*/
+    background: color-mix(in oklab, var(--cal-accent) 16%, var(--cal-control-bg));
     color: var(--cal-text);
 }
 
@@ -615,7 +660,6 @@ button[aria-pressed='true'] {
 // Привязка идёт к строкам недель, заголовок дней недели остаётся на виду.
 .month-view {
     --tl-line: var(--cal-timeline-line, var(--cal-border));
-    --cal-control-bg: color-mix(in oklab, var(--cal-surface) 96%, #000);
 
     position: relative;
     flex: 1 1 auto;
@@ -655,7 +699,7 @@ button[aria-pressed='true'] {
     position: sticky;
     inset-block-start: 0;
     z-index: 3;
-    background: var(--cal-surface);
+    /*background: var(--cal-surface);*/
 }
 
 // Ползунок длительности недели.
