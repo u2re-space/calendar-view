@@ -13,10 +13,23 @@
     --color-muted: var(--color-on-surface-variant, light-dark(#5e5e66, #c4c6d0));
     --color-surface: var(--color-surface, light-dark(#ffffff, #131318));
     --color-border: var(--color-outline-variant, color-mix(in oklab, var(--color-text) 16%, transparent));
-    --color-accent: var(--color-primary, light-dark(#3b5bdb, #8aa8ff));
+    /* WHY: raw --color-primary is near-black on OLED wallpapers; keep hue with fg contrast. */
+    --color-accent: color-mix(
+        in oklab,
+        var(--color-text) 68%,
+        var(--color-primary, light-dark(#3b5bdb, #8aa8ff))
+    );
     --color-accent-soft: color-mix(in oklab, var(--color-accent) 14%, transparent);
-    --color-accent-bright: var(--color-primary, light-dark(#2f4fc4, #a8c0ff));
-    --color-focus: var(--color-primary, light-dark(#2f4fc4, #a8c0ff));
+    --color-accent-bright: color-mix(
+        in oklab,
+        var(--color-text) 74%,
+        var(--color-primary, light-dark(#2f4fc4, #a8c0ff))
+    );
+    --color-focus: color-mix(
+        in oklab,
+        var(--color-text) 74%,
+        var(--color-primary, light-dark(#2f4fc4, #a8c0ff))
+    );
     --color-glass: color-mix(in oklab, var(--color-surface) 88%, transparent);
     --font-ui: var(--font-family, system-ui, sans-serif);
     --font-weight-regular: 400;

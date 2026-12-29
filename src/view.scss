@@ -3,7 +3,11 @@
     --cw-cal-fg: var(--color-on-surface, light-dark(#1b1b1f, #e6e1e5));
     --cw-cal-muted: var(--color-on-surface-variant, light-dark(#5e5e66, #c4c6d0));
     --cw-cal-line: var(--color-outline-variant, color-mix(in oklab, var(--cw-cal-fg) 16%, transparent));
-    --cw-cal-accent: var(--color-primary, light-dark(#3b5bdb, #8aa8ff));
+    --cw-cal-accent: color-mix(
+        in oklab,
+        var(--cw-cal-fg) 68%,
+        var(--color-primary, light-dark(#3b5bdb, #8aa8ff))
+    );
 
     display: flex;
     flex-direction: column;

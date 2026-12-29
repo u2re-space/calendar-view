@@ -60,7 +60,12 @@
     --cal-surface: var(--color-surface, light-dark(#ffffff, #131318));
     --cal-subtle: var(--color-surface-container-low, color-mix(in oklab, var(--cal-surface) 90%, var(--cal-text)));
     --cal-border: var(--cal-surface, var(--color-surface, light-dark(#ffffff, #131318))/*var(--color-outline-variant, color-mix(in oklab, var(--cal-text) 16%, transparent))*/);
-    --cal-accent: var(--color-primary, light-dark(#3b5bdb, #8aa8ff));
+    /* WHY: near-OLED wallpapers make --color-primary near-black; mix with surface ink for visible accents. */
+    --cal-accent: color-mix(
+        in oklab,
+        var(--color-on-surface, light-dark(#1b1b1f, #e6e1e5)) 68%,
+        var(--color-primary, light-dark(#3b5bdb, #8aa8ff))
+    );
     --cal-selected: color-mix(in oklab, var(--cal-accent) 14%, transparent);
     --cal-padding: 0.5rem;
     --cal-radius: 12px;
@@ -1230,7 +1235,7 @@ button[aria-pressed='true'] {
     border: 1px solid var(--cal-accent);
     border-radius: 8px;
     background: var(--cal-accent);
-    color: #fff;
+    color: var(--cal-surface, light-dark(#ffffff, #131318));
     font: inherit;
     font-size: 0.82rem;
     font-weight: 600;
